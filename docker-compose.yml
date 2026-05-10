@@ -1,11 +1,16 @@
 version: '3.8'
 
 services:
-  # Placeholder for future services
-  # incident-api:
-  #   build: ./services/incident-api
-  #   ports:
-  #     - "8080:8080"
+  incident-api:
+    build: ./services/incident-api
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      - postgres
+    networks:
+      - ghosttrace
 
   # collector-service:
   #   build: ./services/collector-service
@@ -32,12 +37,20 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ghosttrace
 
   # Redis for caching
   redis:
     image: redis:7-alpine
     ports:
       - "6379:6379"
+    networks:
+      - ghosttrace
 
 volumes:
   postgres_data:
+
+networks:
+  ghosttrace:
+    driver: bridge
