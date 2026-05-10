@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  # Placeholder for future services
+  # incident-api:
+  #   build: ./services/incident-api
+  #   ports:
+  #     - "8080:8080"
+
+  # collector-service:
+  #   build: ./services/collector-service
+
+  # ai-correlation-engine:
+  #   build: ./services/ai-correlation-engine
+  #   ports:
+  #     - "8000:8000"
+
+  # report-generator:
+  #   build: ./services/report-generator
+
+  # slack-notifier:
+  #   build: ./services/slack-notifier
+
+  # PostgreSQL for incident storage
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: ghosttrace
+      POSTGRES_USER: ghosttrace
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Redis for caching
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:
