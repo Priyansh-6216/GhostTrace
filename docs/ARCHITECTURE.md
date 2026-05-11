@@ -47,22 +47,12 @@ Incident Report Generator
   - `GET /api/incidents/{id}/status`
   - `POST /api/incidents/{id}/reanalyze`
 
-### 2. Collector Service
-- **Technology**: Java Spring Boot with AWS SDK v2
-- **Purpose**: Collect AWS system data
-- **Port**: 8081
-- **Collectors**:
-  - CloudWatch Logs Collector
-  - CloudWatch Metrics Collector
-  - X-Ray Trace Collector
-  - ECS Health Collector
-  - Deployment History Collector
-- **Collects**:
-  - CloudWatch logs (error patterns)
-  - CloudWatch metrics (CPU, memory, latency, error rates)
-  - X-Ray traces (distributed tracing data)
-  - ECS service health (running/pending tasks)
-  - Deployment timestamps (from CI/CD systems)
+### 4. Demo Services
+- **checkout-service**: FastAPI service (Port 8001) - Simulates e-commerce checkout
+- **payment-service**: FastAPI service (Port 8002) - Simulates payment processing with DynamoDB
+- **inventory-service**: FastAPI service (Port 8003) - Simulates inventory checking
+- **Features**: OpenTelemetry tracing, structured JSON logging, intentional failure endpoints
+- **Tracing**: OTLP export to OpenTelemetry Collector
 
 ### 3. AI Correlation Engine
 - **Technology**: Python FastAPI
@@ -116,12 +106,15 @@ Incident Report Generator
 
 ## Current Status
 
-**Day 3**: AWS Collector Service implemented.
+**Day 4**: Simulated Production System implemented.
 
 - Incident API Service completed (Day 2)
-- AWS Collector Service with multiple collectors (CloudWatch, X-Ray, ECS)
-- Normalized signal format for incident analysis
-- Docker containerization
-- Reactive programming with Project Reactor
+- AWS Collector Service completed (Day 3)
+- Demo microservices: checkout-service, payment-service, inventory-service
+- OpenTelemetry tracing setup with collector
+- Structured JSON logging across all services
+- Failure simulation endpoints
+- Automated incident trigger script
+- Docker containerization for all demo services
 
-Next: Day 4 — Simulated Production System
+Next: Day 5 — AI Correlation Engine

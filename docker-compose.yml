@@ -24,6 +24,55 @@ services:
     networks:
       - ghosttrace
 
+  # Demo Microservices
+  checkout-service:
+    build: ./services/demo-services/checkout-service
+    ports:
+      - "8001:8001"
+    environment:
+      - OTEL_SERVICE_NAME=checkout-service
+      - OTEL_TRACES_EXPORTER=otlp
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+    depends_on:
+      - payment-service
+      - inventory-service
+    networks:
+      - ghosttrace
+
+  payment-service:
+    build: ./services/demo-services/payment-service
+    ports:
+      - "8002:8002"
+    environment:
+      - OTEL_SERVICE_NAME=payment-service
+      - OTEL_TRACES_EXPORTER=otlp
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+    networks:
+      - ghosttrace
+
+  inventory-service:
+    build: ./services/demo-services/inventory-service
+    ports:
+      - "8003:8003"
+    environment:
+      - OTEL_SERVICE_NAME=inventory-service
+      - OTEL_TRACES_EXPORTER=otlp
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+    networks:
+      - ghosttrace
+
+  # OpenTelemetry Collector (for traces)
+  otel-collector:
+    image: otel/opentelemetry-collector:latest
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./scripts/otel-collector-config.yaml:/etc/otel-collector-config.yaml
+    ports:
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+    networks:
+      - ghosttrace
+
   # ai-correlation-engine:
   #   build: ./services/ai-correlation-engine
   #   ports:
