@@ -48,17 +48,21 @@ Incident Report Generator
   - `POST /api/incidents/{id}/reanalyze`
 
 ### 2. Collector Service
-- **Technology**: Java Spring Boot
+- **Technology**: Java Spring Boot with AWS SDK v2
 - **Purpose**: Collect AWS system data
+- **Port**: 8081
+- **Collectors**:
+  - CloudWatch Logs Collector
+  - CloudWatch Metrics Collector
+  - X-Ray Trace Collector
+  - ECS Health Collector
+  - Deployment History Collector
 - **Collects**:
-  - CloudWatch logs
-  - CloudWatch metrics
-  - X-Ray traces
-  - ECS service health
-  - Lambda errors
-  - API Gateway 5xx errors
-  - DynamoDB throttling events
-  - Deployment timestamps
+  - CloudWatch logs (error patterns)
+  - CloudWatch metrics (CPU, memory, latency, error rates)
+  - X-Ray traces (distributed tracing data)
+  - ECS service health (running/pending tasks)
+  - Deployment timestamps (from CI/CD systems)
 
 ### 3. AI Correlation Engine
 - **Technology**: Python FastAPI
@@ -112,12 +116,12 @@ Incident Report Generator
 
 ## Current Status
 
-**Day 1**: Project setup and architecture defined.
+**Day 3**: AWS Collector Service implemented.
 
-- Repository created
-- Folder structure established
-- Basic docker-compose with PostgreSQL and Redis
-- Architecture documented
-- Sample incident format defined
+- Incident API Service completed (Day 2)
+- AWS Collector Service with multiple collectors (CloudWatch, X-Ray, ECS)
+- Normalized signal format for incident analysis
+- Docker containerization
+- Reactive programming with Project Reactor
 
-Next: Incident API Service (Day 2)
+Next: Day 4 — Simulated Production System

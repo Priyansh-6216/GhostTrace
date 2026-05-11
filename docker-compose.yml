@@ -12,8 +12,17 @@ services:
     networks:
       - ghosttrace
 
-  # collector-service:
-  #   build: ./services/collector-service
+  collector-service:
+    build: ./services/collector-service
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+    networks:
+      - ghosttrace
 
   # ai-correlation-engine:
   #   build: ./services/ai-correlation-engine
