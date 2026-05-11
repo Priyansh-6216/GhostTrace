@@ -1,0 +1,118 @@
+groups:
+  - name: ghosttrace_alerts
+    rules:
+      # Service Health Alerts
+      - alert: ServiceDown
+        expr: up == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "Service {{ $labels.job }} has been down for more than 5 minutes."
+
+      # Incident API Alerts
+      - alert: HighIncidentRate
+        expr: rate(incident_api_incidents_created_total[5m]) > 10
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High incident creation rate"
+          description: "Incident creation rate is {{ $value }} incidents per second, which is above the threshold."
+
+      - alert: IncidentAPIHighErrorRate
+        expr: rate(http_server_requests_seconds_count{job="ghosttrace-incident-api", status=~"5.."}[5m]) / rate(http_server_requests_seconds_count{job="ghosttrace-incident-api"}[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate in Incident API"
+          description: "Error rate is {{ $value | printf \"%.2f\" }}%, which is above 5%."
+
+      # AI Correlation Engine Alerts
+      - alert: AICorrelationEngineHighLatency
+        expr: histogram_quantile(0.95, rate(ai_analysis_duration_seconds_bucket[5m])) > 30
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "AI analysis taking too long"
+          description: "95th percentile of AI analysis duration is {{ $value }}s, which is above 30s."
+
+      - alert: AICorrelationEngineErrors
+        expr: rate(ai_analysis_errors_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "AI correlation engine errors"
+          description: "AI correlation engine has {{ $value }} errors in the last minute."
+
+      # Database Alerts
+      - alert: DatabaseHighConnectionCount
+        expr: pg_stat_activity_count > 50
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High database connection count"
+          description: "Database has {{ $value }} active connections, which is above the threshold."
+
+      - alert: DatabaseSlowQueries
+        expr: rate(pg_stat_statements_total_time_seconds[5m]) / rate(pg_stat_statements_calls[5m]) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow database queries detected"
+          description: "Average query time is {{ $value }}s, which is above 1 second."
+
+      # Collector Service Alerts
+      - alert: CollectorServiceHighErrorRate
+        expr: rate(collector_signals_processed_total{status="error"}[5m]) / rate(collector_signals_processed_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate in collector service"
+          description: "Collector service error rate is {{ $value | printf \"%.2f\" }}%, which is above 10%."
+
+      # Report Generator Alerts
+      - alert: ReportGeneratorHighErrorRate
+        expr: rate(http_server_requests_seconds_count{job="ghosttrace-report-generator", status=~"5.."}[5m]) / rate(http_server_requests_seconds_count{job="ghosttrace-report-generator"}[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate in report generator"
+          description: "Report generator error rate is {{ $value | printf \"%.2f\" }}%, which is above 5%."
+
+      # Notification Service Alerts
+      - alert: NotificationServiceFailures
+        expr: rate(notification_send_failures_total[5m]) > 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Notification service failures"
+          description: "Notification service has {{ $value }} failures in the last 5 minutes."
+
+      # System Resource Alerts
+      - alert: HighCPUUsage
+        expr: rate(process_cpu_user_seconds_total[5m]) / rate(process_cpu_seconds_total[5m]) > 0.8
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage on {{ $labels.instance }}"
+          description: "CPU usage is {{ $value | printf \"%.2f\" }}%, which is above 80%."
+
+      - alert: HighMemoryUsage
+        expr: process_resident_memory_bytes / process_virtual_memory_max_bytes > 0.9
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High memory usage on {{ $labels.instance }}"
+          description: "Memory usage is {{ $value | printf \"%.2f\" }}%, which is above 90%."

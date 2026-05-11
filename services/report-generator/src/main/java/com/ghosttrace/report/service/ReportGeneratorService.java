@@ -1,0 +1,154 @@
+package com.ghosttrace.report.service;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ghosttrace.report.dto.IncidentAnalysis;
+import org.springframework.stereotype.Service;
+
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.Map;
+
+@Service
+public class ReportGeneratorService {
+
+    private final ObjectMapper objectMapper;
+
+    public ReportGeneratorService() {
+        this.objectMapper = new ObjectMapper();
+    }
+
+    public String generateMarkdownReport(IncidentAnalysis analysis) {
+        StringBuilder markdown = new StringBuilder();
+
+        // Header
+        markdown.append("# Incident Report: ").append(analysis.getIncidentId()).append("\n\n");
+
+        // Executive Summary
+        markdown.append("## Executive Summary\n\n");
+        markdown.append(analysis.getSummary()).append("\n\n");
+
+        // Incident Details
+        markdown.append("## Incident Details\n\n");
+        markdown.append("| Property | Value |\n");
+        markdown.append("|----------|-------|\n");
+        markdown.append("| Incident ID | ").append(analysis.getIncidentId()).append(" |\n");
+        markdown.append("| Service | ").append(analysis.getServiceName()).append(" |\n");
+        markdown.append("| Environment | ").append(analysis.getEnvironment()).append(" |\n");
+        markdown.append("| Trigger Type | ").append(analysis.getTriggerType()).append(" |\n");
+        markdown.append("| Started At | ").append(formatTimestamp(analysis.getStartedAt())).append(" |\n");
+        markdown.append("| Severity | ").append(analysis.getSeverity()).append(" |\n");
+        markdown.append("| AI Confidence | ").append(String.format("%.1f%%", analysis.getConfidence() * 100)).append(" |\n");
+        markdown.append("| First Failing Service | ").append(analysis.getFirstFailingService()).append(" |\n");
+        markdown.append("\n");
+
+        // Root Cause
+        markdown.append("## Root Cause Analysis\n\n");
+        markdown.append(analysis.getRootCause()).append("\n\n");
+
+        // Timeline
+        markdown.append("## Timeline\n\n");
+        if (analysis.getTimeline() != null && !analysis.getTimeline().isEmpty()) {
+            markdown.append("| Time | Event |\n");
+            markdown.append("|------|-------|\n");
+            for (IncidentAnalysis.TimelineEvent event : analysis.getTimeline()) {
+                markdown.append("| ").append(event.getTimestamp()).append(" | ").append(event.getEvent()).append(" |\n");
+            }
+            markdown.append("\n");
+        }
+
+        // Affected Services
+        markdown.append("## Affected Services\n\n");
+        if (analysis.getAffectedServices() != null && !analysis.getAffectedServices().isEmpty()) {
+            for (String service : analysis.getAffectedServices()) {
+                markdown.append("- ").append(service).append("\n");
+            }
+            markdown.append("\n");
+        }
+
+        // Evidence
+        markdown.append("## Evidence\n\n");
+        if (analysis.getEvidence() != null && !analysis.getEvidence().isEmpty()) {
+            for (String evidence : analysis.getEvidence()) {
+                markdown.append("- ").append(evidence).append("\n");
+            }
+            markdown.append("\n");
+        }
+
+        // Recommended Actions
+        markdown.append("## Recommended Actions\n\n");
+        if (analysis.getRecommendedActions() != null && !analysis.getRecommendedActions().isEmpty()) {
+            for (int i = 0; i < analysis.getRecommendedActions().size(); i++) {
+                markdown.append(String.valueOf(i + 1)).append(". ").append(analysis.getRecommendedActions().get(i)).append("\n");
+            }
+            markdown.append("\n");
+        }
+
+        // Rollback Plan
+        markdown.append("## Rollback Plan\n\n");
+        markdown.append(analysis.getRollbackPlan()).append("\n\n");
+
+        // Prevention Steps
+        markdown.append("## Prevention Steps\n\n");
+        if (analysis.getPreventionSteps() != null && !analysis.getPreventionSteps().isEmpty()) {
+            for (int i = 0; i < analysis.getPreventionSteps().size(); i++) {
+                markdown.append(String.valueOf(i + 1)).append(". ").append(analysis.getPreventionSteps().get(i)).append("\n");
+            }
+            markdown.append("\n");
+        }
+
+        // Metrics (if available)
+        if (analysis.getMetrics() != null && !analysis.getMetrics().isEmpty()) {
+            markdown.append("## Impact Metrics\n\n");
+            markdown.append("| Metric | Value |\n");
+            markdown.append("|--------|-------|\n");
+            for (Map.Entry<String, Object> entry : analysis.getMetrics().entrySet()) {
+                markdown.append("| ").append(entry.getKey()).append(" | ").append(entry.getValue()).append(" |\n");
+            }
+            markdown.append("\n");
+        }
+
+        // Footer
+        markdown.append("---\n\n");
+        markdown.append("*Report generated by GhostTrace AI Incident Investigator*\n");
+        markdown.append("*Confidence Score: ").append(String.format("%.1f%%", analysis.getConfidence() * 100)).append("*\n");
+
+        return markdown.toString();
+    }
+
+    public String generateJsonReport(IncidentAnalysis analysis) {
+        try {
+            Map<String, Object> report = new HashMap<>();
+            report.put("incidentId", analysis.getIncidentId());
+            report.put("generatedAt", java.time.Instant.now().toString());
+            report.put("summary", analysis.getSummary());
+            report.put("rootCause", analysis.getRootCause());
+            report.put("firstFailingService", analysis.getFirstFailingService());
+            report.put("affectedServices", analysis.getAffectedServices());
+            report.put("severity", analysis.getSeverity());
+            report.put("confidence", analysis.getConfidence());
+            report.put("timeline", analysis.getTimeline());
+            report.put("evidence", analysis.getEvidence());
+            report.put("recommendedActions", analysis.getRecommendedActions());
+            report.put("rollbackPlan", analysis.getRollbackPlan());
+            report.put("preventionSteps", analysis.getPreventionSteps());
+
+            // Incident metadata
+            Map<String, Object> metadata = new HashMap<>();
+            metadata.put("serviceName", analysis.getServiceName());
+            metadata.put("environment", analysis.getEnvironment());
+            metadata.put("triggerType", analysis.getTriggerType());
+            metadata.put("startedAt", formatTimestamp(analysis.getStartedAt()));
+            metadata.put("metrics", analysis.getMetrics());
+            report.put("metadata", metadata);
+
+            return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(report);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to generate JSON report", e);
+        }
+    }
+
+    private String formatTimestamp(java.time.LocalDateTime timestamp) {
+        if (timestamp == null) return "Unknown";
+        return timestamp.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+    }
+}
